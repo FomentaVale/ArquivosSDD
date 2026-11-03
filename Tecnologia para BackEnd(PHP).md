@@ -11,7 +11,7 @@ Abaixo estão as especificações técnicas para o desenvolvimento em Laravel 11
 
 * **Laravel Controllers & Routing:** Controllers nativos em app/Http/Controllers/ registrados em routes/api.php ou routes/web.php.  
 * **Eloquent ORM & Migrations:** Para mapeamento objeto-relacional (Models em app/Models/) e controle de versão de banco (Migrations em database/migrations/).  
-* **Database (SQLite / MySQL):** SQLite (database/database.sqlite) para desenvolvimento rápido ou MySQL (XAMPP / Porta 3306).  
+* **Database (MySQL):**  MySQL (XAMPP / Porta 3306).  
 * **Recursos Nativos do PHP 8.3:** Constructor Property Promotion e strict\_types=1 para escrita limpa e segura sem boilerplate.  
 * **Form Requests & API Resources:** Form Requests dedicados em app/Http/Requests/ para validação com rules() e API Resources em app/Http/Resources/ para transformação e padronização JSON.  
 * **Laravel Sanctum / Breeze:** Para autenticação de APIs, tokens e controle de acesso seguro.
