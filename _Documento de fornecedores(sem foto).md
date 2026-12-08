@@ -1,70 +1,82 @@
-  
-**Fornecedores de Produtos**
+# **Documento de Requisitos — Fornecedores e Produtos**
 
-Este documento apresenta a especificação e modelagem de dados simplificada baseada no relacionamento de **Um-para-Muitos (1:N)**. Um fornecedor pode ter múltiplos produtos vinculados, mas cada produto pertence obrigatoriamente a um único fornecedor responsável.
+Este documento apresenta a especificação funcional e a modelagem de dados baseada no relacionamento **Um-para-Muitos (1:N)**. Um fornecedor pode ter múltiplos produtos vinculados, mas cada produto pertence obrigatoriamente a um único fornecedor responsável.
 
-Abaixo, estruturei um **Documento de Requisitos** direto e focado, dividido entre Regras de Negócio, Requisitos Funcionais e Requisitos Não Funcionais.
+Abaixo está estruturado o **Documento de Requisitos** dividido entre Regras de Negócio, Requisitos Funcionais, Requisitos Não Funcionais e Modelo de Dados Relacional.
 
-## 1\. Regras de Negócio (RN)
+## 1. Regras de Negócio (RN)
 
 As regras de negócio definem as premissas e restrições lógicas do sistema antes mesmo de pensarmos nas telas.
 
 | ID | Regra | Descrição |
 | :---- | :---- | :---- |
-| **RN01** | Vínculo Obrigatório 1:N | Todo produto cadastrado deve estar obrigatoriamente vinculado a um fornecedor ativo existente no sistema. |
+| **RN01** | Vínculo Obrigatório 1:N | Todo produto cadastrado deve estar obrigatoriamente vinculado a um fornecedor ativo existente no sistema (`fornecedor_id NOT NULL`). |
 | **RN02** | Atributos de Aquisição | O preço de custo (R\$) e o prazo de entrega (em dias) são atributos diretos e obrigatórios do produto no momento do seu cadastro. |
-| **RN03** | Unicidade de Dados | O CNPJ do fornecedor e o SKU do produto devem ser únicos e exclusivos em toda a base de dados. |
-| **RN04** | Integridade Referencial na Exclusão | Não é permitido excluir um fornecedor que possua produtos vinculados no sistema. O operador deve desvincular/excluir os produtos antes de remover o fornecedor. |
-| **RN05** | Controle de Acesso | Nenhuma operação de inclusão, alteração ou exclusão de dados pode ser realizada sem que o operador esteja autenticado no sistema. |
+| **RN03** | Unicidade de Dados | O CNPJ e o e-mail comercial do fornecedor, bem como o SKU do produto, devem ser únicos e exclusivos em toda a base de dados. |
+| **RN04** | Integridade Referencial na Exclusão | Não é permitido excluir um fornecedor que possua produtos vinculados no sistema (`ON DELETE RESTRICT`). O operador deve desvincular/excluir os produtos antes de remover o fornecedor, recebendo HTTP 409 Conflict em caso de tentativa. |
+| **RN05** | Controle de Acesso | Nenhuma operação de inclusão, alteração ou exclusão de dados pode ser realizada sem que o operador esteja autenticado via Bearer Token (Laravel Sanctum). |
 
-## 2\. Requisitos Funcionais (RF)
+## 2. Requisitos Funcionais (RF)
 
 Os requisitos funcionais descrevem **o que** o sistema deve fazer (as ações que o usuário poderá executar).
 
 | ID | Nome | Descrição | Prioridade |
 | :---- | :---- | :---- | :---- |
-| **RF01** | Cadastrar e Listar Fornecedores | O sistema deve permitir o cadastro de fornecedores com validação de CNPJ e e-mail, bem como listar todos os fornecedores ativos com a contagem de produtos associados. | Alta |
-| **RF02** | Cadastrar e Listar Produtos | O sistema deve permitir o cadastro de produtos exigindo Nome, SKU, Descrição, Preço de Custo, Prazo de Entrega e a seleção obrigatória do Fornecedor por meio de um campo seletor (dropdown). A listagem deve exibir o nome do fornecedor responsável ao lado de cada produto. | Alta |
+| **RF01** | Cadastrar e Listar Fornecedores | O sistema deve permitir o cadastro de fornecedores com validação de CNPJ e e-mail únicos, bem como listar todos os fornecedores ativos (`status_ativo = true`) com a contagem de produtos associados (`produtos_count`). | Alta |
+| **RF02** | Cadastrar e Listar Produtos | O sistema deve permitir o cadastro de produtos exigindo Nome, SKU único, Preço de Custo, Prazo de Entrega e a seleção obrigatória do Fornecedor por meio de um campo seletor (dropdown), sendo a Descrição opcional (`nullable`). A listagem deve exibir o nome do fornecedor responsável ao lado de cada produto. | Alta |
 | **RF03** | Consulta de Produtos por Fornecedor (Master-Detail) | O sistema deve disponibilizar uma visualização filtrada onde, ao selecionar um fornecedor, são exibidos todos os produtos fornecidos por aquela empresa. | Alta |
-| **RF04** | Gestão de Registros (Edição e Exclusão) | O sistema deve permitir editar os dados de fornecedores e produtos, e permitir exclusões respeitando o bloqueio por integridade referencial (RN04). | Alta |
-| **RF05** | Autenticação Simples de Operador | O sistema deve fornecer uma tela inicial de login (e-mail e senha). O acesso aos módulos só deve ser liberado mediante validação com sucesso das credenciais. | Alta |
+| **RF04** | Gestão de Registros (Edição e Exclusão) | O sistema deve permitir editar os dados de fornecedores e produtos (`PUT/PATCH`), e permitir exclusões (`DELETE`) respeitando o bloqueio por integridade referencial (`RN04`). | Alta |
+| **RF05** | Autenticação de Operador | O sistema deve fornecer uma tela inicial de login (e-mail e senha) autenticando via `POST /api/auth/login` e encerrando sessão via `POST /api/auth/logout`. O acesso aos módulos só deve ser liberado mediante validação com sucesso das credenciais. | Alta |
 
-## 3\. Requisitos Não Funcionais (RNF)
+## 3. Requisitos Não Funcionais (RNF)
 
 Os requisitos não funcionais descrevem **como** o sistema deve se comportar (qualidade, segurança, desempenho).
 
 | ID | Categoria | Descrição |
 | :---- | :---- | :---- |
-| **RNF01** | Usabilidade e Interface | Interface limpa, responsiva e intuitiva, com formulários orientativos e mensagens claras de validação e erro. |
+| **RNF01** | Usabilidade e Interface | Interface SPA limpa, responsiva e intuitiva em React 18 + Tailwind CSS, com formulários orientativos e mensagens claras de validação e erro. |
 | **RNF02** | Performance | Respostas da API e transições de tela em menos de 1 segundo para operações locais. |
-| **RNF03** | Confiabilidade e Integridade | Operações de banco executadas sob transações ACID para garantir consistência entre chaves primárias e estrangeiras. |
-| **RNF04** | Banco de Dados XAMPP | O sistema deve utilizar o banco relacional MySQL/MariaDB disponibilizado via XAMPP ou ambiente local com phpMyAdmin habilitado para gestão visual, garantindo a persistência dos dados entre reinicializações e eliminando a necessidade de SGBDs externos adicionais. |
-| **\]RNF05** | Padrão de API REST | Comunicação entre frontend e backend padronizada em JSON via HTTP com códigos de status canônicos (200, 201, 400, 401, 404, 409). |
+| **RNF03** | Confiabilidade e Integridade | Operações de banco executadas sob transações ACID no MySQL/InnoDB para garantir consistência entre chaves primárias e estrangeiras. |
+| **RNF04** | Banco de Dados XAMPP | O sistema deve utilizar exclusivamente o banco relacional MySQL 8.0 / MariaDB disponibilizado via XAMPP (Porta 3306, banco `gestao_fornecedores`) com phpMyAdmin habilitado para gestão visual, garantindo persistência entre reinicializações e integridade referencial nativa. |
+| **RNF05** | Padrão de API REST | Comunicação stateless entre frontend e backend padronizada em JSON via HTTP com códigos de status canônicos (200, 201, 204, 401, 403, 404, 409, 422). |
 
-Para refletir a relação **Um-para-Muitos (1:N)**, a estrutura do banco de dados opera estritamente com **duas entidades/tabelas**, armazenando a chave estrangeira fornecedor\_id diretamente na tabela de Produtos.
+## 4. Modelo de Dados Relacional (1:N)
 
-### 1\. Tabela Fornecedores
+Para refletir o controle de acesso (`RN05`) e o relacionamento **Um-para-Muitos (1:N)** (`RN01`), a estrutura do banco de dados `gestao_fornecedores` no MySQL/XAMPP opera com **três tabelas**: `usuarios`, `fornecedores` e `produtos`, armazenando a chave estrangeira `fornecedor_id` diretamente na tabela `produtos`.
 
-Guarda apenas os dados que pertencem exclusivamente ao fornecedor.
+### 1. Tabela `usuarios`
 
-* **id** (INT, **Chave Primária \- PK**): Identificador único do fornecedor.  
-* **razao\_social** (VARCHAR): Nome da empresa.  
-* **cnpj** (VARCHAR): Documento (único).  
-* **email** (VARCHAR): E-mail comercial do fornecedor.  
-* **telefone** (VARCHAR): Telefone de contato principal.  
-* **data\_cadastro** (DATETIME): Registro de quando foi adicionado ao sistema.
+Armazena os operadores autorizados a autenticar na API (`RN05`, `RF05`).
 
-### 2\. Tabela Produtos
+* **id** (`BIGINT UNSIGNED`, **Chave Primária - PK**, `AUTO_INCREMENT`): Identificador único do operador.
+* **nome** (`VARCHAR(150)`): Nome completo do operador.
+* **email** (`VARCHAR(255)`, **UNIQUE**): E-mail de login do operador.
+* **senha** (`VARCHAR(255)`): Hash Bcrypt da senha.
+* **created_at / updated_at** (`TIMESTAMP`): Datas automáticas de criação e atualização.
 
-Guarda apenas os dados inerentes ao produto em si, independentemente de quem o vende.
+### 2. Tabela `fornecedores`
 
-* **id** (INT, **Chave Primária \- PK**): Identificador único do produto.  
-* **nome** (VARCHAR): Nome comercial do produto.  
-* **sku** (VARCHAR): Código interno/SKU do produto (único).  
-* **descricao** (TEXT): Detalhes e especificações do produto.  
-* **preco\_custo** (DECIMAL): Valor de aquisição do produto.  
-* **prazo\_entrega\_dias** (INT): Prazo estimado de entrega fornecido pelo fabricante.
+Guarda os dados que pertencem exclusivamente ao fornecedor.
 
-**fornecedor\_id** (INT, **Chave Estrangeira \- FK**): Referência obrigatória ao ID do fornecedor responsável.
+* **id** (`BIGINT UNSIGNED`, **Chave Primária - PK**, `AUTO_INCREMENT`): Identificador único do fornecedor.
+* **razao_social** (`VARCHAR(255)`): Nome empresarial do fornecedor.
+* **cnpj** (`VARCHAR(18)`, **UNIQUE**): Documento único (`RN03`).
+* **email** (`VARCHAR(255)`, **UNIQUE**): E-mail comercial único do fornecedor (`RN03`).
+* **telefone** (`VARCHAR(20)`, `NULLABLE`): Telefone de contato principal (opcional).
+* **status_ativo** (`BOOLEAN`, `DEFAULT TRUE`): Indica se o fornecedor está ativo para receber vínculos de produtos (`RN01`).
+* **created_at / updated_at** (`TIMESTAMP`): Datas automáticas de criação e atualização.
 
-Pesquisado e desenvolvido por Gabriel Ferreira da Silva 
+### 3. Tabela `produtos`
+
+Guarda os dados inerentes ao produto e sua referência direta ao fornecedor responsável (`1:N`).
+
+* **id** (`BIGINT UNSIGNED`, **Chave Primária - PK**, `AUTO_INCREMENT`): Identificador único do produto.
+* **nome** (`VARCHAR(255)`): Nome comercial do produto.
+* **sku** (`VARCHAR(50)`, **UNIQUE**): Código interno/SKU único do produto (`RN03`).
+* **descricao** (`TEXT`, `NULLABLE`): Detalhes e especificações opcionais do produto.
+* **preco_custo** (`DECIMAL(10,2)`): Valor de aquisição do produto (`RN02`).
+* **prazo_entrega_dias** (`INT`): Prazo estimado de entrega fornecido pelo fabricante (`RN02`).
+* **fornecedor_id** (`BIGINT UNSIGNED`, **Chave Estrangeira - FK**, `NOT NULL`, `ON DELETE RESTRICT`): Referência obrigatória ao `id` do fornecedor responsável (`RN01`, `RN04`).
+* **created_at / updated_at** (`TIMESTAMP`): Datas automáticas de criação e atualização.
+
+Pesquisado e desenvolvido por Gabriel Ferreira da Silva

@@ -80,9 +80,9 @@ O comando `/speckit.specify` compila o escopo funcional e comportamental do prod
 ## 1. Regras de Negócio (RN01 a RN05)
 - [RN01] Vínculo 1:N Obrigatório: Todo produto cadastrado deve pertencer obrigatoriamente a um único fornecedor ativo existente no sistema (`fornecedor_id NOT NULL`).
 - [RN02] Atributos de Aquisição Diretos: O preço de custo (`preco_custo` em R$) e o prazo de entrega (`prazo_entrega_dias` em dias) são armazenados diretamente na tabela `produtos`.
-- [RN03] Unicidade de Identificadores: O CNPJ do fornecedor e o código SKU do produto devem ser únicos em toda a base de dados MySQL.
+- [RN03] Unicidade de Identificadores: O CNPJ e o e-mail comercial do fornecedor, bem como o código SKU do produto, devem ser únicos em toda a base de dados MySQL.
 - [RN04] Proteção contra Exclusão de Fornecedor: Não é permitida a exclusão de um fornecedor que possua produtos associados (`ON DELETE RESTRICT`). A tentativa deve ser bloqueada retornando HTTP 409 Conflict.
-- [RN05] Autenticação Obrigatória: Todas as operações de inclusão, alteração e exclusão exigem que o operador esteja previamente autenticado na sessão (`POST /api/auth/login`).
+- [RN05] Autenticação Obrigatória: Todas as operações de inclusão, alteração e exclusão exigem que o operador esteja previamente autenticado via Bearer Token (`POST /api/auth/login` e `POST /api/auth/logout`).
 
 ## 2. Requisitos Funcionais (RF01 a RF05)
 - [RF01] Gestão de Fornecedores: Cadastro, listagem, edição e exclusão de fornecedores com razão social, CNPJ único, e-mail e telefone.
@@ -110,9 +110,9 @@ O comando `/speckit.plan` gera o plano de execução técnica consumindo o **SDD
 * **Tabela `usuarios` (Autenticação):**
   * `id` (BIGINT AUTO_INCREMENT PK), `nome` (VARCHAR 150), `email` (VARCHAR 255 UNIQUE), `senha` (VARCHAR 255 - Bcrypt), `created_at`/`updated_at` (TIMESTAMP).
 * **Tabela `fornecedores`:**
-  * `id` (BIGINT AUTO_INCREMENT PK), `razao_social` (VARCHAR 255), `cnpj` (VARCHAR 18 UNIQUE), `email` (VARCHAR 255 UNIQUE), `telefone` (VARCHAR 20), `status_ativo` (BOOLEAN DEFAULT TRUE), `created_at`/`updated_at` (TIMESTAMP).
+  * `id` (BIGINT UNSIGNED AUTO_INCREMENT PK), `razao_social` (VARCHAR 255), `cnpj` (VARCHAR 18 UNIQUE), `email` (VARCHAR 255 UNIQUE), `telefone` (VARCHAR 20 NULLABLE), `status_ativo` (BOOLEAN DEFAULT TRUE), `created_at`/`updated_at` (TIMESTAMP).
 * **Tabela `produtos`:**
-  * `id` (BIGINT AUTO_INCREMENT PK), `nome` (VARCHAR 255), `sku` (VARCHAR 50 UNIQUE), `descricao` (TEXT NULLABLE), `preco_custo` (DECIMAL 10,2), `prazo_entrega_dias` (INTEGER), `fornecedor_id` (BIGINT FK -> `fornecedores.id` com `ON DELETE RESTRICT`), `created_at`/`updated_at` (TIMESTAMP).
+  * `id` (BIGINT UNSIGNED AUTO_INCREMENT PK), `nome` (VARCHAR 255), `sku` (VARCHAR 50 UNIQUE), `descricao` (TEXT NULLABLE), `preco_custo` (DECIMAL 10,2), `prazo_entrega_dias` (INTEGER), `fornecedor_id` (BIGINT UNSIGNED FK -> `fornecedores.id` com `ON DELETE RESTRICT`), `created_at`/`updated_at` (TIMESTAMP).
 
 ### 2. Configuração de Ambiente (`.env` Laravel ➔ XAMPP)
 ```env
@@ -128,12 +128,16 @@ DB_PASSWORD=
 
 | Método HTTP | Endpoint REST | Request Payload / Parâmetros | Status HTTP Retornado | Regra Atendida |
 | :---: | :--- | :--- | :---: | :---: |
-| **`POST`** | `/api/auth/login` | `{ "email": "...", "senha": "..." }` | **200 OK** / **401 Unauthorized** | `RN05`, `RF05` |
+| **`POST`** | `/api/auth/login` | `{ "email": "...", "senha": "..." }` | **200 OK** / **401 Unauthorized** / **422 Unprocessable** | `RN05`, `RF05` |
+| **`POST`** | `/api/auth/logout` | Header `Authorization: Bearer <token>` | **204 No Content** / **401 Unauthorized** | `RN05`, `RF05` |
 | **`GET`** | `/api/fornecedores` | Query params: `?termo=...` | **200 OK** | `RF01` |
-| **`POST`** | `/api/fornecedores` | `{ "razao_social": "...", "cnpj": "...", "email": "..." }` | **201 Created** / **422 Unprocessable** | `RN03`, `RF01` |
-| **`DELETE`** | `/api/fornecedores/{id}` | URL Param: `id` | **204 No Content** / **409 Conflict** | `RN04`, `RF04` |
+| **`POST`** | `/api/fornecedores` | `{ "razao_social": "...", "cnpj": "...", "email": "...", "telefone": "..." }` | **201 Created** / **422 Unprocessable** | `RN03`, `RF01` |
+| **`PUT/PATCH`** | `/api/fornecedores/{id}` | `{ "razao_social": "...", "cnpj": "...", "email": "...", "telefone": "...", "status_ativo": true }` | **200 OK** / **404 Not Found** / **422 Unprocessable** | `RN03`, `RF04` |
+| **`DELETE`** | `/api/fornecedores/{id}` | URL Param: `id` | **204 No Content** / **404 Not Found** / **409 Conflict** | `RN04`, `RF04` |
 | **`GET`** | `/api/produtos` | Query params: `?termo=...` | **200 OK** | `RF02` |
-| **`POST`** | `/api/produtos` | `{ "nome": "...", "sku": "...", "preco_custo": 150.00, "prazo_entrega_dias": 5, "fornecedor_id": 1 }` | **201 Created** / **422 Unprocessable** | `RN01`, `RN02`, `RN03` |
+| **`POST`** | `/api/produtos` | `{ "nome": "...", "sku": "...", "descricao": "...", "preco_custo": 150.00, "prazo_entrega_dias": 5, "fornecedor_id": 1 }` | **201 Created** / **422 Unprocessable** | `RN01`, `RN02`, `RN03` |
+| **`PUT/PATCH`** | `/api/produtos/{id}` | `{ "nome": "...", "sku": "...", "descricao": "...", "preco_custo": 160.00, "prazo_entrega_dias": 7, "fornecedor_id": 1 }` | **200 OK** / **404 Not Found** / **422 Unprocessable** | `RN01`, `RN02`, `RN03`, `RF04` |
+| **`DELETE`** | `/api/produtos/{id}` | URL Param: `id` | **204 No Content** / **404 Not Found** | `RF04` |
 | **`GET`** | `/api/fornecedores/{id}/produtos` | URL Param: `id` | **200 OK** / **404 Not Found** | `RF03` |
 
 ---
@@ -143,16 +147,16 @@ DB_PASSWORD=
 Decomposição em 10 tarefas atômicas e 4 Issues agrupadas, com marcação `[P]` para tarefas elegíveis para desenvolvimento paralelo entre Backend e Frontend:
 
 ### Tarefas de Implementação (`tasks.md`)
-- [ ] **Task 1 [P]:** Setup do projeto Laravel 11.x, criação do banco `gestao_fornecedores` no MySQL via XAMPP (Porta 3306) e ajuste do arquivo `.env`.
-- [ ] **Task 2 [P]:** Setup do projeto React 18 SPA com Vite, TypeScript 5, Tailwind CSS e cliente Axios configurado em `src/services/api.ts`.
+- [ ] **Task 1 [P]:** Setup do projeto Laravel 11.x (`composer install`), criação do banco `gestao_fornecedores` no MySQL via XAMPP (Porta 3306) e ajuste do arquivo `.env`.
+- [ ] **Task 2 [P]:** Setup do projeto React 18 SPA (`npm install`) com Vite, TypeScript 5, Tailwind CSS e cliente Axios configurado em `src/services/api.ts`.
 - [ ] **Task 3:** Criação das Laravel Migrations (`usuarios`, `fornecedores`, `produtos`) no MySQL com `restrictOnDelete()` e `unique()`.
 - [ ] **Task 4:** Implementação dos Models Eloquent (`Usuario`, `Fornecedor`, `Produto`) com relacionamentos `hasMany` e `belongsTo`.
-- [ ] **Task 5:** Implementação dos Form Requests (`StoreFornecedorRequest`, `StoreProdutoRequest`) e Exception Handler para capturar erro 409 do MySQL.
-- [ ] **Task 6:** Implementação dos API Controllers (`AuthController`, `FornecedorController`, `ProdutoController`) e Eloquent API Resources (`JsonResource`).
-- [ ] **Task 7 [P]:** Construção da Tela 1 de Login (`/login`) no React com Context API (`AuthContext`) e guarda de rotas.
-- [ ] **Task 8 [P]:** Construção da Tela 2 de Fornecedores (`/fornecedores`) no React com tabela paginada, modal de cadastro e tratamento de alerta HTTP 409.
-- [ ] **Task 9 [P]:** Construção da Tela 3 de Produtos (`/produtos`) no React com formulário e seletor dropdown dinâmico de fornecedores (`RN01`).
-- [ ] **Task 10 [P]:** Construção da Tela 4 Master-Detail (`/fornecedores/:id/produtos`) e execução da suíte de testes (`php artisan test` e `npm run build`).
+- [ ] **Task 5 (TDD - Red):** Escrita dos testes de integração (`php artisan test` com `RefreshDatabase` no MySQL/XAMPP) cobrindo autenticação (`RN05`), CRUD de fornecedores/produtos (`RF01`–`RF04`), unicidade (`RN03`, HTTP `422`) e bloqueio de exclusão (`RN04`, HTTP `409`) **antes** do código dos controllers.
+- [ ] **Task 6 (TDD - Green):** Implementação dos Form Requests (`Store/UpdateFornecedorRequest`, `Store/UpdateProdutoRequest`), Exception Handler para HTTP `409`, API Controllers (`AuthController`, `FornecedorController`, `ProdutoController`) e Eloquent API Resources (`JsonResource`) até todos os testes passarem.
+- [ ] **Task 7 [P]:** Construção da Tela 1 de Login (`/login`) no React com Context API (`AuthContext`) e guarda de rotas (`ProtectedRoute`).
+- [ ] **Task 8 [P]:** Construção da Tela 2 de Fornecedores (`/fornecedores`) no React com tabela paginada, modal de cadastro/edição e tratamento de alerta HTTP `409`.
+- [ ] **Task 9 [P]:** Construção da Tela 3 de Produtos (`/produtos`) no React com formulário e seletor dropdown dinâmico de fornecedores ativos (`RN01`).
+- [ ] **Task 10 [P]:** Construção da Tela 4 Master-Detail (`/fornecedores/:id/produtos`) e validação final completa (`php artisan test` e `npm run build`).
 
 ### Mapeamento de Issues do GitHub (`taskstoissues`)
 * **Issue #1 [Infra]:** Setup de Ambiente Laravel, MySQL (XAMPP) e React SPA com Vite/TypeScript.
@@ -224,7 +228,7 @@ class Produto extends Model
     ];
 
     protected $casts = [
-        'preco_custo' => 'decimal:2',
+        'preco_custo' => 'float', // Serializa como number no JSON para compatibilidade com ProdutoResource (TypeScript)
         'prazo_entrega_dias' => 'integer',
     ];
 
@@ -271,7 +275,7 @@ api.interceptors.response.use(
 
 ## 7. Passo 7: `/speckit.converge` (Convergência e Rastreabilidade)
 
-A fase de convergência audita se a implementação em PHP/Laravel/MySQL (XAMPP) e React SPA atende 100% à especificação original. A inspeção direta do banco é realizada via **phpMyAdmin** (`http://localhost/phpmyadmin`) na porta 3306.
+A fase de convergência audita se a implementação em PHP/Laravel/MySQL (XAMPP) e React SPA atende 100% à especificação original. A inspeção direta do banco `gestao_fornecedores` (serviço MySQL na porta `3306`) é realizada via **phpMyAdmin** (`http://localhost/phpmyadmin`, servido pelo Apache na porta `80`).
 
 ### Matriz Mestre de Rastreabilidade Bidirecional
 
