@@ -1,5 +1,5 @@
 # Guia Mestre do Passo a Passo do Projeto Guiado (GitHub Spec Kit & SDD)
-**Orquestrador Central do Ciclo de Vida em PHP 8.3, Laravel 11.x (MVC), MySQL via XAMPP e React 18 SPA**
+**Orquestrador Central do Ciclo de Vida em PHP 8.2+, Laravel 12.x (MVC), MySQL via XAMPP e React 18 SPA**
 
 ---
 
@@ -18,8 +18,8 @@ No modelo **Spec-Driven Development (SDD)** operado via **GitHub Spec Kit**, o *
 │ Documento de  │        │ Telas do Front- │        │ SDD de Alto      │       │ Tecnologia para  │      │ Tecnologia para │
 │ Fornecedores  │        │ End (UX/UI)     │        │ Nível (REST)     │       │ Back-End         │      │ Front-End       │
 ├───────────────┤        ├─────────────────┤        ├──────────────────┤       ├──────────────────┤      ├─────────────────┤
-│ • Regras RN01-│        │ • Rotas SPA     │        │ • Topologia      │       │ • PHP 8.3        │      │ • React 18 SPA  │
-│   RN05        │        │ • Módulos UI    │        │ • Contratos REST │       │ • Laravel 11.x   │      │ • Vite + TS 5   │
+│ • Regras RN01-│        │ • Rotas SPA     │        │ • Topologia      │       │ • PHP 8.2+       │      │ • React 18 SPA  │
+│   RN05        │        │ • Módulos UI    │        │ • Contratos REST │       │ • Laravel 12.x   │      │ • Vite + TS 5   │
 │ • Requisitos  │        │ • Estados Visu- │        │ • Status HTTP    │       │ • Eloquent ORM   │      │ • Tailwind CSS  │
 │   RF01-RF05   │        │   ais & Modais  │        │ • Transações     │       │ • Form Requests  │      │ • Axios Client  │
 │ • Modelo 1:N  │        │ • Interação 1:N │        │   ACID           │       │ • MySQL (XAMPP)  │      │ • Context API   │
@@ -37,7 +37,7 @@ No modelo **Spec-Driven Development (SDD)** operado via **GitHub Spec Kit**, o *
 | :--- | :--- | :--- |
 | **1. Documento de Fornecedores** | **SSOT de Requisitos e Domínio:** Contém a especificação funcional de negócios, definindo as regras `RN01` a `RN05`, os requisitos `RF01` a `RF05`, os `RNF01` a `RNF05` e o esquema relacional de 1:N entre Fornecedor e Produto. | Consumido na fase **/speckit.specify** e validado na fase **/speckit.converge**. |
 | **2. SDD de Alto Nível** | **Design Arquitetural e Contratos REST:** Define a topologia Cliente-Servidor (Stateless API), as convenções de verbos HTTP, os padrões de erro, a estratégia de transações ACID e o isolamento de camadas. | Consumido na fase **/speckit.plan**. |
-| **3. Tecnologia para Back-End** | **Especificação Técnica de Infraestrutura Backend:** Determina o uso de PHP 8.3+, Laravel 11.x, Eloquent ORM, Form Requests (`app/Http/Requests/`), API Resources (`app/Http/Resources/`) e persistência relacional no MySQL 8.0 via XAMPP (Porta 3306). | Consumido em **/speckit.constitution**, **/speckit.plan** e **/speckit.tasks**. |
+| **3. Tecnologia para Back-End** | **Especificação Técnica de Infraestrutura Backend:** Determina o uso de PHP 8.2+, Laravel 12.x, Eloquent ORM, Form Requests (`app/Http/Requests/`), API Resources (`app/Http/Resources/`) e persistência relacional no MySQL 8.0 via XAMPP (Porta 3306). | Consumido em **/speckit.constitution**, **/speckit.plan** e **/speckit.tasks**. |
 | **4. Tecnologia para Front-End** | **Especificação Técnica de Infraestrutura Frontend:** Define a construção da SPA com React 18, Vite, TypeScript 5, Tailwind CSS, Axios com interceptadores e React Router DOM v6 totalmente desacoplados da API. | Consumido em **/speckit.constitution**, **/speckit.plan** e **/speckit.tasks**. |
 | **5. Especificação de Telas** | **Design de UX/UI e Fluxos Visuais:** Especifica a engenharia dos 4 módulos visuais (`/login`, `/fornecedores`, `/produtos`, `/fornecedores/:id/produtos`), os estados visuais de carregamento e o mapeamento de respostas HTTP para alertas em tela. | Consumido em **/speckit.specify**, **/speckit.plan** e **/speckit.tasks**. |
 
@@ -51,12 +51,12 @@ O comando `/speckit.constitution` consolida as diretrizes inegociáveis que orie
 # Project Constitution: Sistema de Gestão de Fornecedores e Produtos
 
 ## 1. Princípios Arquiteturais & Filosofia
-- **Separation of Concerns (SoC):** Desacoplamento estrito entre Frontend (React 18 SPA) e Backend (Laravel 11.x RESTful Stateless API).
+- **Separation of Concerns (SoC):** Desacoplamento estrito entre Frontend (React 18 SPA) e Backend (Laravel 12.x RESTful Stateless API).
 - **Domain & Data Integrity First:** Toda regra de negócio (RN01 a RN05) deve ser validada e garantida no nível de domínio e no banco de dados relacional MySQL.
 - **Spec-Driven Consistency:** Nenhuma implementação de código ocorre sem especificação prévia aprovada e testada conceitualmente.
 
 ## 2. Padrões Técnicos e Stack Oficial
-- **Backend:** PHP 8.3+, Laravel 11.x (MVC), Eloquent ORM, Form Requests (`app/Http/Requests/`), API Resources (`app/Http/Resources/`).
+- **Backend:** PHP 8.2+ (compatível com XAMPP / PHP 8.3+), Laravel 12.x (MVC), Eloquent ORM, Form Requests (`app/Http/Requests/`), API Resources (`app/Http/Resources/`).
 - **Banco de Dados Relacional:** MySQL 8.0 / MariaDB executado através do XAMPP Control Panel (Porta 3306) com engine InnoDB, transações ACID e suporte estrito a Foreign Keys.
 - **Modelagem Relacional 1:N:** Um Fornecedor possui N Produtos vinculados pela chave estrangeira `fornecedor_id` na tabela `produtos`, com trava de integridade relacional `ON DELETE RESTRICT` (`RN01`, `RN04`).
 - **Frontend SPA:** React 18+ com Vite, TypeScript 5.x, Tailwind CSS e Axios, consumindo a API RESTful do Laravel de forma totalmente desacoplada.
@@ -64,7 +64,7 @@ O comando `/speckit.constitution` consolida as diretrizes inegociáveis que orie
 
 ## 3. Diretrizes de Qualidade, Protocolo e Testes
 - **TDD Inegociável:** Testes de integração antecedem o código de produção (`php artisan test` com a trait `RefreshDatabase` e `npm run build` para TypeScript).
-- **Injeção de Dependência Idiomática:** Constructor Property Promotion nativa do PHP 8.3 e tipagem estrita (`declare(strict_types=1);`).
+- **Injeção de Dependência Idiomática:** Constructor Property Promotion nativa do PHP 8.2+ e tipagem estrita (`declare(strict_types=1);`).
 - **Instalação Compulsória de Dependências:** Instalação obrigatória via `composer install` no backend e `npm install` no frontend antes de qualquer teste.
 ```
 
@@ -147,7 +147,7 @@ DB_PASSWORD=
 Decomposição em 10 tarefas atômicas e 4 Issues agrupadas, com marcação `[P]` para tarefas elegíveis para desenvolvimento paralelo entre Backend e Frontend:
 
 ### Tarefas de Implementação (`tasks.md`)
-- [ ] **Task 1 [P]:** Setup do projeto Laravel 11.x (`composer install`), criação do banco `gestao_fornecedores` no MySQL via XAMPP (Porta 3306) e ajuste do arquivo `.env`.
+- [ ] **Task 1 [P]:** Setup do projeto Laravel 12.x (`composer create-project laravel/laravel:^12.0 backend` e `composer install`), criação do banco `gestao_fornecedores` no MySQL via XAMPP (Porta 3306), configuração do `.env` para MySQL e **em seguida** `php artisan install:api` (Laravel Sanctum).
 - [ ] **Task 2 [P]:** Setup do projeto React 18 SPA (`npm install`) com Vite, TypeScript 5, Tailwind CSS e cliente Axios configurado em `src/services/api.ts`.
 - [ ] **Task 3:** Criação das Laravel Migrations (`usuarios`, `fornecedores`, `produtos`) no MySQL com `restrictOnDelete()` e `unique()`.
 - [ ] **Task 4:** Implementação dos Models Eloquent (`Usuario`, `Fornecedor`, `Produto`) com relacionamentos `hasMany` e `belongsTo`.
@@ -279,7 +279,7 @@ A fase de convergência audita se a implementação em PHP/Laravel/MySQL (XAMPP)
 
 ### Matriz Mestre de Rastreabilidade Bidirecional
 
-| Requisito / Regra SDD | Documento de Origem | Componente Backend (Laravel 11) | Tabela MySQL (XAMPP) | Componente Frontend (React SPA) |
+| Requisito / Regra SDD | Documento de Origem | Componente Backend (Laravel 12) | Tabela MySQL (XAMPP) | Componente Frontend (React SPA) |
 | :--- | :--- | :--- | :--- | :--- |
 | **RF01 (CRUD Fornecedor)** | Documento de Fornecedores | `FornecedorController.php` | `fornecedores` | `FornecedoresPage.tsx` |
 | **RF02 (CRUD Produto 1:N)** | Documento de Fornecedores | `ProdutoController.php` | `produtos` | `ProdutosPage.tsx` |
@@ -290,7 +290,7 @@ A fase de convergência audita se a implementação em PHP/Laravel/MySQL (XAMPP)
 | **RN04 (Bloqueio Exclusão)** | Documento de Fornecedores | Migration (`restrictOnDelete`) | Foreign Key Constraint | Modal de Alerta de Conflito (HTTP 409) |
 | **RN05 (Autenticação)** | Documento de Fornecedores | `AuthController.php` (Sanctum) | `usuarios` | `LoginPage.tsx` & `AuthContext` |
 | **Design RESTful** | SDD de Alto Nível | `routes/api.php` | SGBD MySQL (Porta 3306) | Client Axios (`src/services/api.ts`) |
-| **Infraestrutura Backend** | Tecnologia para Back-End | Laravel 11.x (MVC) + Eloquent | Engine InnoDB (Porta 3306) | Consumo via API Resources |
+| **Infraestrutura Backend** | Tecnologia para Back-End | Laravel 12.x (MVC) + Eloquent | Engine InnoDB (Porta 3306) | Consumo via API Resources |
 | **Infraestrutura Frontend** | Tecnologia para Front-End | API RESTful Stateless | Servidor MySQL Local | React 18 + Vite + TypeScript 5 |
 | **Módulos Visuais & UX** | Especificação de Telas | Eloquent API Resources | Banco `gestao_fornecedores` | 4 Telas SPA (`/login`, `/fornecedores`...) |
 Pesquisado e desenvolvido por Gabriel Ferreira da Silva 

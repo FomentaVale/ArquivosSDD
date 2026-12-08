@@ -1,6 +1,6 @@
 # **Especificação de Telas do Front-End — UX/UI e Fluxos Visuais (SPA React 18)**
 
-**Módulos Visuais, Estados de Interface, Modais e Interação 1:N integrados à API RESTful Stateless (PHP 8.3 / Laravel 11.x + MySQL via XAMPP)**
+**Módulos Visuais, Estados de Interface, Modais e Interação 1:N integrados à API RESTful Stateless (PHP 8.2+ / Laravel 12.x + MySQL via XAMPP)**
 
 ---
 
@@ -9,7 +9,7 @@
 A interface do sistema de **Gestão de Fornecedores e Produtos** é construída como uma **Single Page Application (SPA)** em **React 18 + Vite + TypeScript 5 + Tailwind CSS**, estruturada em **4 módulos visuais principais** com layout responsivo e proteção de rotas via `ProtectedRoute` (`AuthContext` + Bearer Token armazenado em `localStorage` sob a chave `'@app:token'`).
 
 * **Layout Compartilhado (Rotas Protegidas):** Barra de navegação superior responsiva com links para **Fornecedores** (`/fornecedores`), **Produtos** (`/produtos`), identificação do operador autenticado e botão **Sair** (`POST /api/auth/logout`, removendo `'@app:token'` e redirecionando para `/login`).
-* **Desacoplamento Stateless:** Todas as telas consomem a API RESTful do Laravel 11.x (`http://localhost:8000/api`) via Axios com header `Authorization: Bearer <token>`, sem dependência de Blade, sessão ou cookies CSRF.
+* **Desacoplamento Stateless:** Todas as telas consomem a API RESTful do Laravel 12.x (`http://localhost:8000/api`) via Axios com header `Authorization: Bearer <token>`, sem dependência de Blade, sessão ou cookies CSRF.
 * **Feedback Visual Padronizado:** Todas as telas implementam estados explícitos de **Carregamento (Skeleton/Spinner)**, **Estado Vazio (Empty State)**, **Sucesso (Toast)**, **Validação Inline (HTTP 422)** e **Conflito/Erro (Modal/Alert)**.
 
 ---
@@ -84,7 +84,7 @@ A interface do sistema de **Gestão de Fornecedores e Produtos** é construída 
 
 Todas as 4 telas respeitam o mapeamento canônico de códigos HTTP definidos na Constituição:
 
-| Código HTTP | Significado na API Laravel 11.x | Comportamento Visual na SPA (React 18) |
+| Código HTTP | Significado na API Laravel 12.x | Comportamento Visual na SPA (React 18) |
 | :---: | :--- | :--- |
 | **`200 OK`** | Consulta ou atualização executada com sucesso. | Atualiza estado local, fecha modal (se edição) e exibe Toast de confirmação. |
 | **`201 Created`** | Novo fornecedor ou produto persistido no MySQL. | Exibe Toast de sucesso, fecha modal e recarrega a listagem. |
@@ -100,7 +100,7 @@ Todas as 4 telas respeitam o mapeamento canônico de códigos HTTP definidos na 
 
 ## 4. Matriz de Rastreabilidade (Telas ➔ API ➔ Requisitos)
 
-| Requisito / Regra | Rota SPA | Componente React | Endpoint API (Laravel 11.x) | Regra / Estado Garantido |
+| Requisito / Regra | Rota SPA | Componente React | Endpoint API (Laravel 12.x) | Regra / Estado Garantido |
 | :--- | :--- | :--- | :--- | :--- |
 | **`RF05` / `RN05`** | `/login` | `LoginPage.tsx` | `POST /api/auth/login`, `POST /api/auth/logout` | Autenticação stateless via Bearer Token (`'@app:token'`). |
 | **`RF01` / `RN03`** | `/fornecedores` | `FornecedoresPage.tsx` | `GET / POST / PUT /api/fornecedores` | CRUD de fornecedores com CNPJ/e-mail únicos e `produtos_count`. |

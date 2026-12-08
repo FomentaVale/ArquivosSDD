@@ -1,8 +1,8 @@
 # **Spec-Driven Development (SDD) — BackEnd**
 
-**Especificação Arquitetural, Contratos de API RESTful e Persistência Relacional com Laravel 11.x (MVC), Eloquent ORM e MySQL via XAMPP**  
+**Especificação Arquitetural, Contratos de API RESTful e Persistência Relacional com Laravel 12.x (MVC), Eloquent ORM e MySQL via XAMPP**  
 **Metodologia:** Spec-Driven Development (SDD) & GitHub Spec Kit  
-**Arquitetura Backend:** RESTful Stateless API (PHP 8.3 / Laravel 11.x MVC)  
+**Arquitetura Backend:** RESTful Stateless API (PHP 8.2+ / Laravel 12.x MVC)  
 **Ambiente de Banco de Dados:** MySQL 8.0 / MariaDB via XAMPP Control Panel (Porta 3306 / phpMyAdmin)  
 **ORM & Persistência:** Eloquent ORM + Migrations Versionadas  
 **Governança de IA:** Laravel Boost (`.ai/guidelines/*`) + Constituição do Repositório (`memory/constitution.md`)
@@ -61,8 +61,8 @@ HTTP Response (Status 200 / 201 / 204 / 401 / 403 / 404 / 409 / 422)
 
 | Camada / Componente | Tecnologia Selecionada | Justificativa Arquitetural SDD & Configuração |
 | :---- | :---- | :---- |
-| **Linguagem Base** | PHP 8.3+ | Tipagem estrita (`declare(strict_types=1);`), Constructor Property Promotion e extensão `zip` ativada no `php.ini` do XAMPP. |
-| **Framework Web** | Laravel 11.x | Estruturação MVC expressiva, gerenciamento de dependências via Container de Serviços. |
+| **Linguagem Base** | PHP 8.2+ | Tipagem estrita (`declare(strict_types=1);`), Constructor Property Promotion e extensão `zip` ativada no `php.ini` do XAMPP. |
+| **Framework Web** | Laravel 12.x | Estruturação MVC expressiva, suporte ativo de segurança no Composer 2.10+ e Container de Serviços. |
 | **SGBD Relacional** | MySQL 8.0 / MariaDB (XAMPP) | Serviço inicializado via XAMPP Control Panel (Porta 3306). Banco `gestao_fornecedores` gerido via phpMyAdmin. |
 | **Gerenciador de Pacotes** | Composer (`composer.json`) | Gestão de dependências e autoloader PSR-4. |
 | **ORM & Mapeamento** | Eloquent ORM | Suporte nativo a Migrations versionadas, Eager Loading (`with()`) e gerenciamento de transações ACID. |

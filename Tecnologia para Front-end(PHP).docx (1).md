@@ -1,12 +1,12 @@
 # **Tecnologia para Front-End (SPA React 18 + Vite + TypeScript)**
 
-*Integração da Interface do Usuário com API RESTful em PHP 8.3 / Laravel 11.x via Eloquent API Resources e Modelo SDD*
+*Integração da Interface do Usuário com API RESTful em PHP 8.2+ / Laravel 12.x via Eloquent API Resources e Modelo SDD*
 
 | Metodologia | Front-End | Estilização | Integração API |
 | :---: | :---: | :---: | :---: |
 | **Spec-Driven Dev (SDD)** | **React 18 / Vite / TS 5** | **Tailwind CSS** | **Axios (Laravel REST Stateless)** |
 
-> **Diretriz de Engenharia e Desacoplamento Front-End no SDD:** A arquitetura Front-End opera como uma Single Page Application (SPA) totalmente desacoplada do Back-End. Toda a comunicação com o servidor PHP 8.3 / Laravel 11.x ocorre via chamadas assíncronas HTTP/REST stateless com Bearer Token (`Laravel Sanctum`) e payloads JSON mapeados rigidamente através de Eloquent API Resources. Esta especificação detalha a arquitetura de comunicação Axios com interceptores para tratamento global de erros (`401`, `403`, `404`, `409`, `422`, `500`), contratos TypeScript de requisição e resposta, e a matriz de rastreabilidade completa com o Software Design Document (SDD) e regras de negócio (`RN01` a `RN05`).
+> **Diretriz de Engenharia e Desacoplamento Front-End no SDD:** A arquitetura Front-End opera como uma Single Page Application (SPA) totalmente desacoplada do Back-End. Toda a comunicação com o servidor PHP 8.2+ / Laravel 12.x ocorre via chamadas assíncronas HTTP/REST stateless com Bearer Token (`Laravel Sanctum`) e payloads JSON mapeados rigidamente através de Eloquent API Resources. Esta especificação detalha a arquitetura de comunicação Axios com interceptores para tratamento global de erros (`401`, `403`, `404`, `409`, `422`, `500`), contratos TypeScript de requisição e resposta, e a matriz de rastreabilidade completa com o Software Design Document (SDD) e regras de negócio (`RN01` a `RN05`).
 
 ## 1. Stack Tecnológica do Front-End (Ecossistema React)
 
@@ -131,7 +131,7 @@ export interface UpdateProdutoDTO extends Partial<CreateProdutoDTO> {}
 
 ## 4. Configuração do Cliente HTTP (Axios Integration)
 
-A comunicação com o backend em PHP 8.3 / Laravel 11.x é centralizada na instância do Axios (`src/services/api.ts`). O cliente opera em modo **stateless** usando exclusivamente **Bearer Token Sanctum** armazenado em `localStorage` sob a chave padronizada `'@app:token'`, com interceptores de requisição e de tratamento global de erros HTTP (`401`, `403`, `404`, `409`, `422`, `500`).
+A comunicação com o backend em PHP 8.2+ / Laravel 12.x é centralizada na instância do Axios (`src/services/api.ts`). O cliente opera em modo **stateless** usando exclusivamente **Bearer Token Sanctum** armazenado em `localStorage` sob a chave padronizada `'@app:token'`, com interceptores de requisição e de tratamento global de erros HTTP (`401`, `403`, `404`, `409`, `422`, `500`).
 
 ```ts
 // src/services/api.ts
